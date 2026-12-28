@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client API Wisata + JWT</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 920px; margin: 20px auto; padding: 0 12px; color: #222; }
+  h1, h2 { color: #0b2545; } h2 { margin-top: 24px; }
+  input, select { padding: 7px; margin: 3px 0; }
+  button { padding: 7px 14px; background: #0b2545; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+  button.secondary { background: #1b7f9e; padding: 5px 10px; }
+  button.hapus { background: #c0392b; padding: 5px 10px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
+  th { background: #0b2545; color: #fff; }
+  #pesan { margin: 10px 0; padding: 8px; background: #eaf4fb; border-left: 4px solid #1b7f9e; }
+  #status { padding: 8px; background: #f3f3f3; border-radius: 4px; }
+  pre { background: #f6f8fa; padding: 10px; border-radius: 4px; overflow: auto; }
+  .token { font-family: monospace; font-size: 11px; word-break: break-all; color: #555; }
+</style>
+</head>
+<body>
+
+<h1>Client API Destinasi Wisata</h1>
+
+<p>Alamat server:
+  <input id="alamat" size="50" value="http://localhost/project_tws-23670108/server">
+</p>
+
+<h2>1. Login</h2>
+<input id="username" placeholder="username atau email">
+<input id="password" type="password" placeholder="password">
+<button onclick="login()">Login</button>
+<button onclick="logout()">Logout</button>
+<p id="status">Belum login.</p>
+<div class="token" id="tokenTampil"></div>
+<div id="pesan">Silakan login terlebih dahulu.</div>
+
+<h2>2. Daftar Wisata & Cuaca</h2>
+<input id="q" placeholder="Cari nama/lokasi...">
+<select id="sort">
+  <option value="id">Urut: ID</option>
+  <option value="nama">Nama</option>
+  <option value="harga">Harga</option>
+  <option value="terbaru">Terbaru</option>
+</select>
+<button onclick="muatWisata()">Muat Wisata</button>
+<table>
+  <thead><tr><th>ID</th><th>Nama</th><th>Lokasi</th><th>Harga</th><th>Aksi</th></tr></thead>
+  <tbody id="tabelWisata"></tbody>
+</table>
+
+<h2>3. Tambah Wisata (admin / pengelola)</h2>
+<input id="namaWisata" placeholder="Nama wisata">
+<input id="lokasiWisata" placeholder="Lokasi">
+<input id="hargaWisata" type="number" placeholder="Harga tiket">
+<input id="latWisata" type="number" step="any" placeholder="Latitude">
+<input id="lngWisata" type="number" step="any" placeholder="Longitude">
+<button onclick="tambahWisata()">Simpan</button>
+
+<h2>4. Kirim Ulasan</h2>
+<input id="ulasanWisataId" type="number" placeholder="ID Wisata">
+<input id="ulasanRating" type="number" min="1" max="5" placeholder="Rating 1-5">
+<input id="ulasanKomentar" placeholder="Komentar">
+<button onclick="kirimUlasan()">Kirim Ulasan</button>
+
+<h2>5. Log API (admin)</h2>
+<button onclick="muatLog()">Muat Log</button>
+<table>
+  <thead><tr><th>Waktu</th><th>User</th><th>Method</th><th>Path</th><th>Status</th></tr></thead>
+  <tbody id="tabelLog"></tbody>
+</table>
+
+<h2>Respons Detail / Cuaca</h2>
+<pre id="detailBox">{}</pre>
+
+<script>
+let token = null;
+
+function baseUrl() { return document.getElementById('alamat').value.replace(/\/+$/, ''); }
+function tampilPesan(teks) { document.getElementById('pesan').textContent = teks; }
+function tampilDetail(obj) { document.getElementById('detailBox').textContent = JSON.stringify(obj, null, 2); }
+function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+async function kirim(method, path, data) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const res = await fetch(baseUrl() + path, {
+    method,
+    headers,
+    body: data ? JSON.stringify(data) : undefined
+  });
+  const json = await res.json().catch(() => ({}));
+  return { status: res.status, hasil: json };
+}
+
+async function login() {
+  const r = await kirim('POST', '/auth/login', {
+    username: document.getElementById('username').value,
+    password: document.getElementById('password').value
+  });
+  tampilDetail(r.hasil);
+  if (r.status === 200 && r.hasil.token) {
+    token = r.hasil.token;
+    const u = r.hasil.user || {};
+    document.getElementById('status').textContent = `Login sebagai ${u.username || '-'} (role: ${u.role || '-'})`;
+    document.getElementById('tokenTampil').textContent = 'Token: ' + token;
+    tampilPesan('Login berhasil.');
+    muatWisata();
+  } else {
+    tampilPesan(`Status ${r.status}: ${r.hasil.pesan || 'Gagal login'}`);
+  }
+}
+
+function logout() {
+  token = null;
+  document.getElementById('status').textContent = 'Belum login.';
+  document.getElementById('tokenTampil').textContent = '';
+  tampilPesan('Sudah logout.');
+}
+
+async function muatWisata() {
+  const q = encodeURIComponent(document.getElementById('q').value.trim());
+  const sort = encodeURIComponent(document.getElementById('sort').value);
+  const r = await kirim('GET', `/wisata?page=1&limit=20&q=${q}&sort=${sort}`);
+  tampilDetail(r.hasil);
+  if (r.status !== 200) { tampilPesan(`Status ${r.status}: ${r.hasil.pesan || 'Gagal memuat'}`); return; }
+
+  const rows = r.hasil.data || [];
+  document.getElementById('tabelWisata').innerHTML = rows.map(w => `
+    <tr>
+      <td>${w.id}</td>
+      <td>${esc(w.nama)}</td>
+      <td>${esc(w.lokasi)}</td>
+      <td>${esc(w.harga_tiket)}</td>
+      <td>
+        <button class="secondary" onclick="cekCuaca(${w.id})">Cuaca</button>
+        <button class="hapus" onclick="hapusWisata(${w.id})">Hapus</button>
+      </td>
+    </tr>
+  `).join('');
+  tampilPesan(`Memuat ${rows.length} destinasi wisata.`);
+}
+
+async function cekCuaca(id) {
+  const r = await kirim('GET', `/wisata/${id}/cuaca`);
+  tampilDetail(r.hasil);
+  tampilPesan(`Cuaca wisata #${id} -> Status ${r.status}`);
+}
+
+async function tambahWisata() {
+  const r = await kirim('POST', '/wisata', {
+    nama: document.getElementById('namaWisata').value,
+    lokasi: document.getElementById('lokasiWisata').value,
+    harga_tiket: Number(document.getElementById('hargaWisata').value || 0),
+    latitude: document.getElementById('latWisata').value || null,
+    longitude: document.getElementById('lngWisata').value || null
+  });
+  tampilDetail(r.hasil);
+  tampilPesan(`Status ${r.status}: ${r.hasil.pesan || ''}`);
+  if (r.status === 201) muatWisata();
+}
+
+async function hapusWisata(id) {
+  if (!confirm('Hapus wisata #' + id + '?')) return;
+  const r = await kirim('DELETE', `/wisata/${id}`);
+  tampilDetail(r.hasil);
+  tampilPesan(`Status ${r.status}: ${r.hasil.pesan || ''}`);
+  if (r.status === 200) muatWisata();
+}
+
+async function kirimUlasan() {
+  const r = await kirim('POST', '/ulasan', {
+    wisata_id: Number(document.getElementById('ulasanWisataId').value),
+    rating: Number(document.getElementById('ulasanRating').value),
+    komentar: document.getElementById('ulasanKomentar').value
+  });
+  tampilDetail(r.hasil);
+  tampilPesan(`Status ${r.status}: ${r.hasil.pesan || ''}`);
+}
+
+async function muatLog() {
+  const r = await kirim('GET', '/logs?limit=20');
+  tampilDetail(r.hasil);
+  if (r.status !== 200) { tampilPesan(`Status ${r.status}: ${r.hasil.pesan || 'Ditolak'}`); return; }
+  const rows = r.hasil.data || [];
+  document.getElementById('tabelLog').innerHTML = rows.map(l => `
+    <tr>
+      <td>${esc(l.waktu || l.created_at || '-')}</td>
+      <td>${esc(l.username || l.user_id || '-')}</td>
+      <td>${esc(l.method)}</td>
+      <td>${esc(l.path || l.endpoint)}</td>
+      <td>${esc(l.status || l.status_code)}</td>
+    </tr>
+  `).join('');
+  tampilPesan('Log dimuat.');
+}
+</script>
+</body>
+</html>

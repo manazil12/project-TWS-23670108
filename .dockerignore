@@ -1,0 +1,7 @@
+# File yang TIDAK ikut dikirim saat docker build
+.env
+.git
+client
+latihan/jwt_demo.php
+latihan/uji_rate_limit.php
+*.md

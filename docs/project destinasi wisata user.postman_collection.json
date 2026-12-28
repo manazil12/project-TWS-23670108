@@ -1,0 +1,161 @@
+{
+  "info": {
+    "_postman_id": "57478490-3c25-4177-bcf6-0279958c8ae3",
+    "name": "project destinasi wisata user",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58395711",
+    "_collection_link": "https://go.postman.co/collection/58395711-57478490-3c25-4177-bcf6-0279958c8ae3?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "http://localhost/project_tws-23670108/server/auth/register",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nama\": \"Nahwaatika\",\r\n  \"username\": \"Nahwaatika01\",\r\n  \"email\": \"nahwaatika12@gmail.com\",\r\n  \"password\": \"Nahwa123\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost/project_tws-23670108/server/auth/register",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "path": [
+            "project_tws-23670108",
+            "server",
+            "auth",
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "http://localhost/project_tws-23670108/server/auth/login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "if (res.token) {",
+              "  pm.collectionVariables.set(\"json_web_token_10ok\", res.token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"username\": \"Nahwaatika01\",\r\n  \"password\": \"Nahwa123\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost/project_tws-23670108/server/auth/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "path": [
+            "project_tws-23670108",
+            "server",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "http://localhost/project_tws-23670108/server/auth/me",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_10ok}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost/project_tws-23670108/server/auth/me",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "path": [
+            "project_tws-23670108",
+            "server",
+            "auth",
+            "me"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "http://localhost/project_tws-23670108/server/ulasan",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_10ok}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"wisata_id\": 1,\r\n  \"rating\": 5,\r\n  \"komentar\": \"Tempatnya bagus dan bersih\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost/project_tws-23670108/server/ulasan",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "path": [
+            "project_tws-23670108",
+            "server",
+            "ulasan"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "json_web_token_10ok",
+      "secret": true
+    }
+  ]
+}
