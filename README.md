@@ -10,13 +10,14 @@ REST API full-stack berbasis PHP Native (PDO) + MySQL/MariaDB dengan autentikasi
 | `server/` | Router (`index.php`), `.htaccess`, koneksi PDO & pembacaan `.env` (`koneksi.php`), JWT (`jwt.php`), helper/RBAC/logging (`fungsi.php`), dan `router.php` |
 | `client/` | Client web (`index.html`, `app.js`) untuk autentikasi, CRUD wisata, ulasan, cek cuaca, dan panel admin |
 | `docs/` | `openapi.yaml` dan `swagger/index.html` (Swagger UI) |
-| `postman/` | Ekspor koleksi Postman (`.postman_collection.json` untuk admin & user; salinan juga ada di `docs/` bila mengikuti struktur lama) |
+| `postman/` | Ekspor koleksi Postman (`.postman_collection.json` untuk admin dan user) |
 | `Dockerfile` | Image API (PHP 8.3 + Apache + `pdo_mysql` + `curl` + `mod_rewrite`) |
 | `docker-compose.yml` | Konfigurasi opsional container `db` (MariaDB), `api`, dan `phpmyadmin` |
 | `.env.example` → `.env` | Konfigurasi kredensial DB, secret JWT, dan API cuaca (jangan unggah `.env` asli) |
 
 ## Menjalankan di XAMPP (Utama)
 
-```powershell
-cd D:\xampp\htdocs\project_tws-23670108
-copy .env.example .env
+1. Salin konfigurasi contoh ke `.env` lalu sesuaikan kredensial lokal:
+   ```powershell
+   cd D:\xampp\htdocs\project_tws-23670108
+   copy .env.example .env
