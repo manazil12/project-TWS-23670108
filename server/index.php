@@ -123,17 +123,17 @@ try {
     }
     if ($seg[0] === 'users' && ctype_digit($seg[1] ?? '') && ($seg[2] ?? '') === 'role' && $method === 'PATCH') {
         wajib_role($pengguna, ['admin']);
+        $id = (int) $seg[1];
         $roleBaru = (string) ($input['role'] ?? '');
         if (!in_array($roleBaru, ['admin', 'pengelola', 'wisatawan'], true)) {
             kirim(['status' => 'error', 'pesan' => 'Role tidak valid'], 422);
         }
-        $idTarget = (int) $seg[1];
         $cek = $db->prepare("SELECT id FROM users WHERE id = ?");
-        $cek->execute([$idTarget]);
-        if (!$cek->fetch()) kirim(['status' => 'error', 'pesan' => 'Pengguna tidak ditemukan'], 404);
+        $cek->execute([$id]);
+        if (!$cek->fetch()) kirim(['status' => 'error', 'pesan' => 'User tidak ditemukan'], 404);
         $upd = $db->prepare("UPDATE users SET role = ? WHERE id = ?");
-        $upd->execute([$roleBaru, $idTarget]);
-        kirim(['status' => 'sukses', 'pesan' => 'Role diperbarui', 'data' => ['id' => $idTarget, 'role' => $roleBaru]]);
+        $upd->execute([$roleBaru, $id]);
+        kirim(['status' => 'sukses', 'pesan' => 'Role user diperbarui']);
     }
 
     // F4 & F6: /wisata + /wisata/{id}/cuaca

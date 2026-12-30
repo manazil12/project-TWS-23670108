@@ -3,111 +3,252 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Client API Wisata + JWT</title>
+<title>Destinasi Wisata</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-  body { font-family: Arial, sans-serif; max-width: 920px; margin: 20px auto; padding: 0 12px; color: #222; }
-  h1, h2 { color: #0b2545; } h2 { margin-top: 24px; }
-  input, select { padding: 7px; margin: 3px 0; }
-  button { padding: 7px 14px; background: #0b2545; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
-  button.secondary { background: #1b7f9e; padding: 5px 10px; }
-  button.hapus { background: #c0392b; padding: 5px 10px; }
-  table { border-collapse: collapse; width: 100%; margin-top: 8px; }
-  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
-  th { background: #0b2545; color: #fff; }
-  #pesan { margin: 10px 0; padding: 8px; background: #eaf4fb; border-left: 4px solid #1b7f9e; }
-  #status { padding: 8px; background: #f3f3f3; border-radius: 4px; }
-  pre { background: #f6f8fa; padding: 10px; border-radius: 4px; overflow: auto; }
-  .token { font-family: monospace; font-size: 11px; word-break: break-all; color: #555; }
+  :root { --hijau:#1f3d31; --krem:#fff; --dasar:#edf1ee; --garis:#e2ddd2; --teks:#1d2a23; --emas:#80560f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--dasar); color:var(--teks); font:14px/1.5 'Plus Jakarta Sans','Segoe UI',Arial,sans-serif; }
+  h1 { font-size:30px; margin:0; } h2 { font-size:18px; margin:0 0 12px; }
+  [hidden] { display:none !important; }
+  input, select { font:inherit; padding:11px 14px; border:1px solid #d8d2c4; border-radius:12px; background:#fff; min-width:0; }
+  input:focus, select:focus, button:focus-visible { outline:2px solid var(--emas); outline-offset:2px; }
+  button { font:inherit; font-weight:700; padding:10px 18px; border:1px solid var(--hijau); border-radius:10px; background:var(--hijau); color:#fff; cursor:pointer; }
+  button.secondary { background:#fff; color:var(--hijau); }
+  button.hapus { background:#fff; color:#a12f22; border-color:#a12f22; }
+  #halamanLogin { min-height:100vh; display:grid; place-items:center; padding:20px; }
+  .kartu-login { width:100%; max-width:370px; background:#fff; border-radius:20px; overflow:hidden; padding:0 26px 22px; box-shadow:0 8px 28px #1f3d311a; }
+  .kartu-login h1 { background:var(--hijau); color:#fff; margin:0 -26px 16px; padding:22px 26px; font-size:22px; }
+  .kartu-login input, .kartu-login button { width:100%; margin-bottom:10px; }
+  header { background:var(--hijau); color:#fff; padding:14px 40px; display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; align-items:center; }
+  header strong { font-size:19px; }
+  nav { display:flex; flex-wrap:wrap; gap:4px; }
+  header button { background:transparent; border-color:transparent; border-radius:99px; color:#fff; }
+  header button.aktif { background:var(--krem); color:var(--hijau); }
+  header .keluar { border-color:#fff; margin-left:12px; }
+  main { max-width:1150px; margin:0 auto; padding:28px 28px 150px; }
+  .kepala { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:20px; }
+  .tambah { position:fixed; right:72px; bottom:18px; margin:0; z-index:5; text-align:center; font-size:11px; color:#56645c; }
+  .tambah button { position:relative; display:block; width:50px; height:50px; margin:0 auto 6px; padding:0; border:0; border-radius:13px; font-size:0; background:#1f3d31; box-shadow:0 6px 16px #1f3d3166; }
+  .tambah button::before, .tambah button::after { content:""; position:absolute; left:50%; top:50%; width:22px; height:5px; border-radius:9px; background:#fff; transform:translate(-50%,-50%); }
+  .tambah button::after { width:5px; height:22px; }
+  section, .pesan { background:#fff; border:1px solid #dfe5e1; border-radius:16px; box-shadow:0 4px 16px #1f3d3114; }
+  section { padding:22px; margin-bottom:28px; }
+  .baris { display:flex; flex-wrap:wrap; gap:10px; }
+  .baris input { flex:1 1 170px; }
+  .kisi { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:22px; margin-top:20px; }
+  .wisata { background:#fff; border:1px solid #cfd8d3; border-radius:16px; overflow:hidden; }
+  .badan { padding:16px 20px 20px; }
+  .badan h2 { margin:0; }
+  .harga { font-size:18px; font-weight:800; color:var(--emas); margin:6px 0 12px; }
+  .aksi { display:flex; gap:8px; } .aksi button { flex:1; padding:9px 6px; }
+  .aksi-td { display:flex; flex-wrap:wrap; gap:6px; }
+  .gulir { background:#fff; border:1px solid var(--garis); border-radius:16px; overflow-x:auto; margin-top:14px; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { text-align:left; padding:13px 18px; border-bottom:1px solid var(--garis); }
+  th { background:#e4ece7; }
+  .pesan { margin:0 0 18px; padding:10px 16px; border-radius:12px; }
+  pre { background:#fff; border:1px solid var(--garis); padding:12px; border-radius:12px; overflow:auto; }
+  .token { font:11px monospace; word-break:break-all; margin-top:6px; }
+  dialog { border:0; border-radius:20px; padding:24px; width:min(380px,92vw); }
+  dialog::backdrop { background:#0007; }
+  dialog p { white-space:pre-line; }
+  #modalWisata input, #modalUlasan input { width:100%; margin-bottom:10px; }
+  @media (max-width:700px) {
+    header { padding:14px 18px; }
+    section { padding:14px; }
+    .kepala .tambah { right:20px; bottom:12px; }
+  }
 </style>
 </head>
 <body>
 
-<h1>Client API Destinasi Wisata</h1>
+<div id="halamanLogin">
+  <form class="kartu-login" onsubmit="event.preventDefault(); login()">
+    <h1>Destinasi Wisata</h1>
+    <p>Masuk untuk mengelola dan mengulas tempat wisata.</p>
+    <input id="username" placeholder="Username atau email" aria-label="Username atau email" required>
+    <input id="password" type="password" placeholder="Password" aria-label="Password" required>
+    <button>Login</button>
+    <p class="pesan" id="pesanLogin">Silakan login terlebih dahulu.</p>
+    <details>
+      <summary>Pengaturan server</summary>
+      <input id="alamat" aria-label="Alamat server" value="http://localhost/project_tws-23670108/server">
+    </details>
+  </form>
+</div>
 
-<p>Alamat server:
-  <input id="alamat" size="50" value="http://localhost/project_tws-23670108/server">
-</p>
+<div id="halamanUtama" hidden>
+  <header>
+    <strong>Destinasi Wisata</strong>
+    <nav>
+      <button data-menu="daftar" onclick="bukaMenu(this)">Daftar Wisata</button>
+      <button data-menu="ulasan" onclick="bukaMenu(this)">Ulasan</button>
+      <button data-menu="pengguna" data-role="admin" onclick="bukaMenu(this)">Kelola Pengguna</button>
+      <button data-menu="log" data-role="admin" onclick="bukaMenu(this)">Log API</button>
+    </nav>
+    <div><span id="status"></span><button class="keluar" onclick="logout()">Logout</button></div>
+  </header>
+  <main>
+    <div class="kepala">
+      <h1 id="judulMenu">Daftar Wisata</h1>
+      <div class="tambah" id="kotakTambah">
+        <button data-role="admin pengelola" aria-label="Tambah wisata" onclick="bukaForm()">+</button>
+        Project Destinasi Wisata
+      </div>
+    </div>
+    <p class="pesan" id="pesan"></p>
 
-<h2>1. Login</h2>
-<input id="username" placeholder="username atau email">
-<input id="password" type="password" placeholder="password">
-<button onclick="login()">Login</button>
-<button onclick="logout()">Logout</button>
-<p id="status">Belum login.</p>
-<div class="token" id="tokenTampil"></div>
-<div id="pesan">Silakan login terlebih dahulu.</div>
+    <section data-panel="daftar">
+      <div class="baris">
+        <input id="q" placeholder="Cari nama atau lokasi">
+        <select id="sort">
+          <option value="id">Urut: ID</option>
+          <option value="nama">Nama</option>
+          <option value="harga">Harga</option>
+          <option value="terbaru">Terbaru</option>
+        </select>
+        <button onclick="muatWisata()">Muat Wisata</button>
+      </div>
+      <div class="kisi" id="tabelWisata"></div>
+    </section>
 
-<h2>2. Daftar Wisata & Cuaca</h2>
-<input id="q" placeholder="Cari nama/lokasi...">
-<select id="sort">
-  <option value="id">Urut: ID</option>
-  <option value="nama">Nama</option>
-  <option value="harga">Harga</option>
-  <option value="terbaru">Terbaru</option>
-</select>
-<button onclick="muatWisata()">Muat Wisata</button>
-<table>
-  <thead><tr><th>ID</th><th>Nama</th><th>Lokasi</th><th>Harga</th><th>Aksi</th></tr></thead>
-  <tbody id="tabelWisata"></tbody>
-</table>
+    <section data-panel="ulasan" data-role="wisatawan">
+      <h2>Kirim ulasan</h2>
+      <div class="baris">
+        <input id="ulasanWisataId" type="number" placeholder="ID wisata">
+        <input id="ulasanRating" type="number" min="1" max="5" placeholder="Rating 1-5">
+        <input id="ulasanKomentar" placeholder="Komentar">
+        <button onclick="kirimUlasan()">Kirim Ulasan</button>
+      </div>
+    </section>
 
-<h2>3. Tambah Wisata (admin / pengelola)</h2>
-<input id="namaWisata" placeholder="Nama wisata">
-<input id="lokasiWisata" placeholder="Lokasi">
-<input id="hargaWisata" type="number" placeholder="Harga tiket">
-<input id="latWisata" type="number" step="any" placeholder="Latitude">
-<input id="lngWisata" type="number" step="any" placeholder="Longitude">
-<button onclick="tambahWisata()">Simpan</button>
+    <section data-panel="ulasan">
+      <h2>Daftar ulasan</h2>
+      <button onclick="muatUlasan()">Muat Ulang</button>
+      <div class="gulir"><table>
+        <thead><tr><th>Wisata</th><th>User</th><th>Rating</th><th>Komentar</th><th>Aksi</th></tr></thead>
+        <tbody id="tabelUlasan"></tbody>
+      </table></div>
+    </section>
 
-<h2>4. Kirim Ulasan</h2>
-<input id="ulasanWisataId" type="number" placeholder="ID Wisata">
-<input id="ulasanRating" type="number" min="1" max="5" placeholder="Rating 1-5">
-<input id="ulasanKomentar" placeholder="Komentar">
-<button onclick="kirimUlasan()">Kirim Ulasan</button>
+    <section data-panel="pengguna" data-role="admin">
+      <div class="gulir"><table>
+        <thead><tr><th>ID</th><th>Nama</th><th>Username</th><th>Email</th><th>Role</th></tr></thead>
+        <tbody id="tabelPengguna"></tbody>
+      </table></div>
+    </section>
 
-<h2>5. Log API (admin)</h2>
-<button onclick="muatLog()">Muat Log</button>
-<table>
-  <thead><tr><th>Waktu</th><th>User</th><th>Method</th><th>Path</th><th>Status</th></tr></thead>
-  <tbody id="tabelLog"></tbody>
-</table>
+    <section data-panel="log" data-role="admin">
+      <button onclick="muatLog()">Muat Log</button>
+      <div class="gulir"><table>
+        <thead><tr><th>Waktu</th><th>User</th><th>Method</th><th>Path</th><th>Status</th></tr></thead>
+        <tbody id="tabelLog"></tbody>
+      </table></div>
+      <h2 style="margin-top:20px">Respons detail</h2>
+      <pre id="detailBox">{}</pre>
+      <details><summary>Lihat token JWT</summary><div class="token" id="tokenTampil"></div></details>
+    </section>
+  </main>
+</div>
 
-<h2>Respons Detail / Cuaca</h2>
-<pre id="detailBox">{}</pre>
+<dialog id="modalWisata">
+  <h2 id="judulForm">Tambah wisata</h2>
+  <input id="namaWisata" placeholder="Nama wisata" aria-label="Nama wisata">
+  <input id="lokasiWisata" placeholder="Lokasi" aria-label="Lokasi">
+  <input id="hargaWisata" type="number" placeholder="Harga tiket" aria-label="Harga tiket">
+  <input id="latWisata" type="number" step="any" placeholder="Latitude" aria-label="Latitude">
+  <input id="lngWisata" type="number" step="any" placeholder="Longitude" aria-label="Longitude">
+  <p id="pesanForm" role="alert"></p>
+  <button onclick="tambahWisata()">Simpan</button>
+  <button class="secondary" onclick="el('modalWisata').close()">Batal</button>
+</dialog>
+
+<dialog id="modalUlasan">
+  <h2>Edit ulasan</h2>
+  <input id="editUlasanRating" type="number" min="1" max="5" placeholder="Rating 1-5" aria-label="Rating 1-5">
+  <input id="editUlasanKomentar" placeholder="Komentar" aria-label="Komentar">
+  <p id="pesanUlasan" role="alert"></p>
+  <button onclick="simpanUlasan()">Simpan Perubahan</button>
+  <button class="secondary" onclick="el('modalUlasan').close()">Batal</button>
+</dialog>
+
+<dialog id="modalCuaca">
+  <h2 id="judulCuaca">Cuaca</h2>
+  <p id="isiCuaca"></p>
+  <form method="dialog"><button>Tutup</button></form>
+</dialog>
 
 <script>
 let token = null;
+let peran = '';
+let idSaya = 0;
+let daftarWisata = [];
+let daftarUlasan = [];
+let dataEdit = null;
+let idUlasanEdit = null;
+const el = id => document.getElementById(id);
 
-function baseUrl() { return document.getElementById('alamat').value.replace(/\/+$/, ''); }
-function tampilPesan(teks) { document.getElementById('pesan').textContent = teks; }
-function tampilDetail(obj) { document.getElementById('detailBox').textContent = JSON.stringify(obj, null, 2); }
+function baseUrl() { return el('alamat').value.replace(/\/+$/, ''); }
+function tampilPesan(teks) { el('pesan').textContent = teks; el('pesanLogin').textContent = teks; }
+function tampilDetail(obj) {
+  if (peran === 'admin') el('detailBox').textContent = JSON.stringify(obj, null, 2);
+}
 function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function gantiHalaman(sudahLogin) {
+  el('halamanLogin').hidden = sudahLogin;
+  el('halamanUtama').hidden = !sudahLogin;
+  window.scrollTo(0, 0);
+}
+
+function bukaMenu(tombol) {
+  document.querySelectorAll('[data-menu]').forEach(b => b.classList.toggle('aktif', b === tombol));
+  document.querySelectorAll('[data-panel]').forEach(p => {
+    const cocokPeran = !p.dataset.role || p.dataset.role.split(' ').includes(peran);
+    p.hidden = p.dataset.panel !== tombol.dataset.menu || !cocokPeran;
+  });
+  el('judulMenu').textContent = tombol.textContent;
+  const menu = tombol.dataset.menu;
+  el('kotakTambah').hidden = menu !== 'daftar' || !['admin','pengelola'].includes(peran);
+  if (menu === 'ulasan') muatUlasan();
+  if (menu === 'pengguna' && peran === 'admin') muatPengguna();
+  if (menu === 'log' && peran === 'admin') el('detailBox').textContent = '{}';
+}
+function aturPeran() {
+  document.querySelectorAll('[data-role]').forEach(x => x.hidden = !x.dataset.role.split(' ').includes(peran));
+  bukaMenu(document.querySelector('[data-menu="daftar"]'));
+}
 
 async function kirim(method, path, data) {
   const headers = { 'Content-Type': 'application/json' };
   if (token) headers['Authorization'] = 'Bearer ' + token;
-  const res = await fetch(baseUrl() + path, {
-    method,
-    headers,
-    body: data ? JSON.stringify(data) : undefined
-  });
-  const json = await res.json().catch(() => ({}));
-  return { status: res.status, hasil: json };
+  try {
+    const res = await fetch(baseUrl() + path, { method, headers, body: data ? JSON.stringify(data) : undefined });
+    const teks = await res.text();
+    let json;
+    try { json = JSON.parse(teks); }
+    catch (e) { json = { pesan: 'Balasan server bukan JSON: ' + (teks.replace(/<[^>]*>/g, '').trim().slice(0, 300) || '(kosong)') }; }
+    return { status: res.status, hasil: json };
+  } catch (e) {
+    const pesan = 'Server tidak dapat dihubungi. Cek Apache/MySQL dan alamat server.';
+    tampilPesan(pesan);
+    return { status: 0, hasil: { pesan } };
+  }
 }
 
 async function login() {
-  const r = await kirim('POST', '/auth/login', {
-    username: document.getElementById('username').value,
-    password: document.getElementById('password').value
-  });
-  tampilDetail(r.hasil);
+  const r = await kirim('POST', '/auth/login', { username: el('username').value, password: el('password').value });
   if (r.status === 200 && r.hasil.token) {
     token = r.hasil.token;
     const u = r.hasil.user || {};
-    document.getElementById('status').textContent = `Login sebagai ${u.username || '-'} (role: ${u.role || '-'})`;
-    document.getElementById('tokenTampil').textContent = 'Token: ' + token;
-    tampilPesan('Login berhasil.');
-    muatWisata();
+    el('status').textContent = `${u.username || '-'} (${u.role || '-'})`;
+    el('tokenTampil').textContent = token;
+    peran = String(u.role || '').toLowerCase();
+    idSaya = Number(u.id);
+    aturPeran();
+    el('password').value = '';
+    gantiHalaman(true);
+    await muatWisata();
   } else {
     tampilPesan(`Status ${r.status}: ${r.hasil.pesan || 'Gagal login'}`);
   }
@@ -115,68 +256,176 @@ async function login() {
 
 function logout() {
   token = null;
-  document.getElementById('status').textContent = 'Belum login.';
-  document.getElementById('tokenTampil').textContent = '';
+  peran = '';
+  ['tokenTampil','tabelWisata','tabelLog','tabelUlasan','tabelPengguna'].forEach(id => el(id).innerHTML = '');
+  daftarWisata = [];
+  daftarUlasan = [];
+  idUlasanEdit = null;
+  resetForm();
+  el('detailBox').textContent = '{}';
   tampilPesan('Sudah logout.');
+  gantiHalaman(false);
 }
 
 async function muatWisata() {
-  const q = encodeURIComponent(document.getElementById('q').value.trim());
-  const sort = encodeURIComponent(document.getElementById('sort').value);
+  const q = encodeURIComponent(el('q').value.trim());
+  const sort = encodeURIComponent(el('sort').value);
   const r = await kirim('GET', `/wisata?page=1&limit=20&q=${q}&sort=${sort}`);
-  tampilDetail(r.hasil);
   if (r.status !== 200) { tampilPesan(`Status ${r.status}: ${r.hasil.pesan || 'Gagal memuat'}`); return; }
-
   const rows = r.hasil.data || [];
-  document.getElementById('tabelWisata').innerHTML = rows.map(w => `
-    <tr>
-      <td>${w.id}</td>
-      <td>${esc(w.nama)}</td>
-      <td>${esc(w.lokasi)}</td>
-      <td>${esc(w.harga_tiket)}</td>
-      <td>
-        <button class="secondary" onclick="cekCuaca(${w.id})">Cuaca</button>
-        <button class="hapus" onclick="hapusWisata(${w.id})">Hapus</button>
-      </td>
-    </tr>
-  `).join('');
+  daftarWisata = rows;
+  el('tabelWisata').innerHTML = rows.map(w => `
+    <article class="wisata">
+      <div class="badan">
+        <small>ID ${esc(w.id)}</small>
+        <h2>${esc(w.nama)}</h2>
+        <div>${esc(w.lokasi)}</div>
+        <div class="harga">Rp ${Number(w.harga_tiket || 0).toLocaleString('id-ID')}</div>
+        <div class="aksi">
+          <button class="secondary" onclick="cekCuaca(${Number(w.id)})">Cuaca</button>
+          ${peran === 'admin' || peran === 'pengelola' ? `<button class="secondary" onclick="editWisata(${Number(w.id)})">Edit</button>` : ''}
+          ${peran === 'admin' ? `<button class="hapus" onclick="hapusWisata(${Number(w.id)})">Hapus</button>` : ''}
+        </div>
+      </div>
+    </article>`).join('');
   tampilPesan(`Memuat ${rows.length} destinasi wisata.`);
 }
 
 async function cekCuaca(id) {
   const r = await kirim('GET', `/wisata/${id}/cuaca`);
-  tampilDetail(r.hasil);
-  tampilPesan(`Cuaca wisata #${id} -> Status ${r.status}`);
+  const c = r.hasil.data;
+  el('judulCuaca').textContent = c ? `Cuaca di ${c.nama}` : 'Cuaca belum tersedia';
+  el('isiCuaca').textContent = c
+    ? `Suhu: ${c.suhu_c ?? '-'} °C\nKecepatan angin: ${c.kecepatan_angin_kmh ?? '-'} km/jam\nData: ${c.mode === 'live' ? 'terbaru' : 'tersimpan (layanan cuaca sedang gangguan)'}\nSumber: Open-Meteo`
+    : (r.hasil.pesan || 'Gagal memuat cuaca');
+  el('modalCuaca').showModal();
+}
+
+const ISIAN = { namaWisata:'nama', lokasiWisata:'lokasi', hargaWisata:'harga_tiket', latWisata:'latitude', lngWisata:'longitude' };
+function resetForm() {
+  dataEdit = null;
+  Object.keys(ISIAN).forEach(id => el(id).value = '');
+  el('judulForm').textContent = 'Tambah wisata';
+  el('pesanForm').textContent = '';
+}
+function bukaForm() {
+  resetForm();
+  el('modalWisata').showModal();
+}
+function editWisata(id) {
+  const w = daftarWisata.find(x => Number(x.id) === id);
+  if (!w) return;
+  bukaForm();
+  dataEdit = w;
+  Object.entries(ISIAN).forEach(([isian, kolom]) => el(isian).value = w[kolom] ?? '');
+  el('judulForm').textContent = 'Edit wisata #' + id;
 }
 
 async function tambahWisata() {
-  const r = await kirim('POST', '/wisata', {
-    nama: document.getElementById('namaWisata').value,
-    lokasi: document.getElementById('lokasiWisata').value,
-    harga_tiket: Number(document.getElementById('hargaWisata').value || 0),
-    latitude: document.getElementById('latWisata').value || null,
-    longitude: document.getElementById('lngWisata').value || null
-  });
-  tampilDetail(r.hasil);
+  const data = {
+    nama: el('namaWisata').value,
+    lokasi: el('lokasiWisata').value,
+    harga_tiket: Number(el('hargaWisata').value || 0),
+    latitude: el('latWisata').value || null,
+    longitude: el('lngWisata').value || null
+  };
+  if (dataEdit) data.deskripsi = dataEdit.deskripsi;
+  const r = dataEdit ? await kirim('PUT', `/wisata/${Number(dataEdit.id)}`, data) : await kirim('POST', '/wisata', data);
+  const pesan = `Status ${r.status}: ${r.hasil.pesan || ''}`;
+  if (r.status === 200 || r.status === 201) {
+    el('modalWisata').close();
+    await muatWisata();
+    tampilPesan(pesan);
+  } else {
+    el('pesanForm').textContent = pesan;
+  }
+}
+
+async function muatUlasan() {
+  const r = await kirim('GET', '/ulasan');
+  if (r.status !== 200) { tampilPesan(`Status ${r.status}: ${r.hasil.pesan || 'Gagal memuat'}`); return; }
+  daftarUlasan = r.hasil.data || [];
+  el('tabelUlasan').innerHTML = daftarUlasan.map(u => {
+    const isOwner = Number(u.user_id) === idSaya;
+    const bisaEdit = peran === 'wisatawan' && isOwner;
+    const bisaHapus = peran === 'admin' || isOwner;
+    return `
+      <tr>
+        <td>${esc(u.nama_wisata)}</td><td>${esc(u.username)}</td><td>${esc(u.rating)}</td><td>${esc(u.komentar)}</td>
+        <td><div class="aksi-td">
+          ${bisaEdit ? `<button class="secondary" onclick="editUlasan(${Number(u.id)})">Edit</button>` : ''}
+          ${bisaHapus ? `<button class="hapus" onclick="hapusUlasan(${Number(u.id)})">Hapus</button>` : ''}
+        </div></td>
+      </tr>`;
+  }).join('');
+}
+
+function editUlasan(id) {
+  const u = daftarUlasan.find(x => Number(x.id) === id);
+  if (!u) return;
+  idUlasanEdit = id;
+  el('editUlasanRating').value = u.rating ?? 5;
+  el('editUlasanKomentar').value = u.komentar ?? '';
+  el('pesanUlasan').textContent = '';
+  el('modalUlasan').showModal();
+}
+
+async function simpanUlasan() {
+  if (!idUlasanEdit) return;
+  const rating = Number(el('editUlasanRating').value);
+  const komentar = el('editUlasanKomentar').value;
+  const r = await kirim('PUT', `/ulasan/${idUlasanEdit}`, { rating, komentar });
+  const pesan = `Status ${r.status}: ${r.hasil.pesan || ''}`;
+  if (r.status === 200) {
+    el('modalUlasan').close();
+    idUlasanEdit = null;
+    await muatUlasan();
+    tampilPesan(pesan);
+  } else {
+    el('pesanUlasan').textContent = pesan;
+  }
+}
+
+async function hapusUlasan(id) {
+  if (!confirm('Hapus ulasan #' + id + '?')) return;
+  const r = await kirim('DELETE', `/ulasan/${id}`);
+  if (r.status === 200) await muatUlasan();
   tampilPesan(`Status ${r.status}: ${r.hasil.pesan || ''}`);
-  if (r.status === 201) muatWisata();
+}
+
+async function muatPengguna() {
+  const r = await kirim('GET', '/users');
+  if (r.status !== 200) { tampilPesan(`Status ${r.status}: ${r.hasil.pesan || 'Ditolak'}`); return; }
+  el('tabelPengguna').innerHTML = (r.hasil.data || []).map(u => `
+    <tr>
+      <td>${esc(u.id)}</td><td>${esc(u.nama)}</td><td>${esc(u.username)}</td><td>${esc(u.email)}</td>
+      <td><select onchange="ubahRole(${Number(u.id)}, this.value)" ${Number(u.id) === idSaya ? 'disabled' : ''}>
+        ${['admin','pengelola','wisatawan'].map(x => `<option ${x === u.role ? 'selected' : ''}>${x}</option>`).join('')}
+      </select></td>
+    </tr>`).join('');
+}
+async function ubahRole(id, role) {
+  if (confirm(`Ubah role pengguna #${id} menjadi ${role}?`)) {
+    const r = await kirim('PATCH', `/users/${id}/role`, { role });
+    tampilPesan(`Status ${r.status}: ${r.hasil.pesan || ''}`);
+  }
+  await muatPengguna();
 }
 
 async function hapusWisata(id) {
   if (!confirm('Hapus wisata #' + id + '?')) return;
   const r = await kirim('DELETE', `/wisata/${id}`);
-  tampilDetail(r.hasil);
+  if (r.status === 200) await muatWisata();
   tampilPesan(`Status ${r.status}: ${r.hasil.pesan || ''}`);
-  if (r.status === 200) muatWisata();
 }
 
 async function kirimUlasan() {
   const r = await kirim('POST', '/ulasan', {
-    wisata_id: Number(document.getElementById('ulasanWisataId').value),
-    rating: Number(document.getElementById('ulasanRating').value),
-    komentar: document.getElementById('ulasanKomentar').value
+    wisata_id: Number(el('ulasanWisataId').value),
+    rating: Number(el('ulasanRating').value),
+    komentar: el('ulasanKomentar').value
   });
-  tampilDetail(r.hasil);
+  if (r.status === 201) await muatUlasan();
   tampilPesan(`Status ${r.status}: ${r.hasil.pesan || ''}`);
 }
 
@@ -184,16 +433,14 @@ async function muatLog() {
   const r = await kirim('GET', '/logs?limit=20');
   tampilDetail(r.hasil);
   if (r.status !== 200) { tampilPesan(`Status ${r.status}: ${r.hasil.pesan || 'Ditolak'}`); return; }
-  const rows = r.hasil.data || [];
-  document.getElementById('tabelLog').innerHTML = rows.map(l => `
+  el('tabelLog').innerHTML = (r.hasil.data || []).map(l => `
     <tr>
       <td>${esc(l.waktu || l.created_at || '-')}</td>
       <td>${esc(l.username || l.user_id || '-')}</td>
       <td>${esc(l.method)}</td>
       <td>${esc(l.path || l.endpoint)}</td>
       <td>${esc(l.status || l.status_code)}</td>
-    </tr>
-  `).join('');
+    </tr>`).join('');
   tampilPesan('Log dimuat.');
 }
 </script>
